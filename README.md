@@ -1,42 +1,67 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 03-pokedex
 
+API Pokédex con MongoDB, paginación y seed desde PokeAPI.
 
+## Stack
 
-# Ejecutar en desarrollo
-1. Clonar el repositorio
-2. Ejecutar el comando 
-```
-yarn install
-```
-3. Tener Nest CLI instalado
-```
-npm i -g @nestjs/cli
-```
-4. Levantar la base de datos
-```
-docker-compose up -d
-```
-5. Clonar el archivo __.env.template__ y renombrar la copia a ```.env```
-6. Llenar las variables de entorno definidas en el ```.env```
-7. Ejecutar la aplicación en dev:
-```
-yarn start:dev
-```
-8. Reconstruir la base de datos con la semilla
-```
-http://localhost:3000/api/v2/seed
+- NestJS 11.0.1
+- TypeScript 5.7.3
+- RxJS 7.8.1
+- Mongoose 8.15.1
+- Axios 1.9.0
+- Jest 29.7.0
+
+## Arquitectura
+
+- Prefijo global `api/v2`; estáticos desde `public/`.
+- Axios detrás de la interfaz `HttpAdapter`.
+- Dockerfile y compose de producción.
+
+### Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `src/pokemon/` | CRUD (Mongoose) |
+| `src/seed/` | Importa desde PokeAPI |
+| `src/common/` | Adapter HTTP (axios), PaginationDto, ParseMongoIdPipe |
+| `src/config/` | Env y validación Joi |
+
+## Puesta en marcha
+
+```bash
+pnpm install
+cp .env.template .env   # completar valores
+pnpm run start:dev
 ```
 
-## Stack usado
-* MongoDB
-* Nest
+### Variables de entorno
 
-# Production Build
-1. Crear el archivo ```.env.prod```
-2. Llenar las variables de entorno de producción
-3. Crear la nueva imagen
-```
-docker-compose -f docker-compose.prod.yaml --env-file .env.prod up --build
-```
+Definidas a partir de `.env.template`:
+
+- `MONGODB`
+- `PORT`
+- `DEFAULT_LIMIT`
+- `SECRET_KEY`
+- `JWT_SEED`
+
+## Scripts
+
+| Comando | Ejecuta |
+|---|---|
+| `pnpm run build` | `nest build` |
+| `pnpm run format` | `prettier --write "src/**/*.ts" "test/**/*.ts"` |
+| `pnpm start` | `nest start` |
+| `pnpm run start:dev` | `nest start --watch` |
+| `pnpm run start:debug` | `nest start --debug --watch` |
+| `pnpm run start:prod` | `node dist/main` |
+| `pnpm run lint` | `eslint "{src,apps,libs,test}/**/*.ts" --fix` |
+| `pnpm test` | `jest` |
+| `pnpm run test:watch` | `jest --watch` |
+| `pnpm run test:cov` | `jest --coverage` |
+| `pnpm run test:debug` | `node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand` |
+| `pnpm run test:e2e` | `jest --config ./test/jest-e2e.json` |
+
+## Notas
+
+- Seed: `GET /api/v2/seed`.
+- Producción: `docker compose -f docker-compose.prod.yaml --env-file .env.prod up --build`.
